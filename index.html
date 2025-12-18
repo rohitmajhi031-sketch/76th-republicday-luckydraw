@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Republic Day Lucky Draw</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', Arial, sans-serif;
+      background: radial-gradient(circle at top, #1b3c59, #0a1a2a 60%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+      backdrop-filter: blur(14px);
+      border-radius: 22px;
+      padding: 34px 30px 30px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.55);
+      animation: fadeUp 0.8s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 { text-align: center; font-size: 26px; margin-bottom: 6px; letter-spacing: 0.5px; }
+    .subtitle { text-align: center; font-size: 14px; opacity: 0.9; margin-bottom: 12px; }
+    .countdown { display: flex; justify-content: center; gap: 10px; margin: 18px 0 20px; }
+    .time-box { background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25)); padding: 12px 10px; border-radius: 14px; text-align: center; min-width: 64px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .time-box span { display: block; font-size: 11px; opacity: 0.75; }
+    .time-box strong { font-size: 20px; color: #ffd166; }
+    .prizes { background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,255,255,0.06)); padding: 16px; border-radius: 16px; margin-bottom: 22px; font-size: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .prizes div { margin-bottom: 6px; }
+    .prizes strong { color: #ffd166; }
+    label { display: block; margin-top: 14px; font-size: 13px; opacity: 0.9; }
+    input { width: 100%; padding: 12px 12px; margin-top: 6px; border-radius: 12px; border: none; font-size: 14px; outline: none; background: rgba(255,255,255,0.92); color: #111; }
+    input:focus { box-shadow: 0 0 0 3px rgba(255,209,102,0.45); }
+    button { width: 100%; margin-top: 22px; padding: 14px; background: linear-gradient(135deg, #ffd166, #ffb703); border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    button:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(0,0,0,0.35); }
+    .success, .closed { display: none; text-align: center; margin-top: 22px; background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.35)); padding: 22px; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .coupon { font-size: 24px; font-weight: 800; color: #06d6a0; letter-spacing: 1px; margin-top: 6px; }
+    #adminBtn { position: absolute; top: 16px; right: 20px; cursor: pointer; font-size: 13px; padding: 6px 10px; border-radius: 10px; background: rgba(0,0,0,0.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15); }
+    #adminBtn:hover { background: rgba(0,0,0,0.55); }
+    table th, table td { text-align: center; }
+    .confetti { position: fixed; width: 10px; height: 10px; top: -10px; animation: fall 3s linear infinite; }
+    @keyframes fall { to { transform: translateY(100vh) rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="adminBtn">🔐 Admin</div>
+
+    <h1> Republic Day Lucky Draw </h1>
+    <div class="subtitle">Lucky draw will be held on <strong>26 January (IST)</strong></div>
+    <div class="countdown" id="countdown"></div>
+
+    <div class="prizes">
+      <div><strong>1st Prize:</strong> Royal Enfield Classic 350 🏍️</div>
+      <div><strong>2nd Prize:</strong> iPhone 📱</div>
+      <div><strong>3rd Prize:</strong> Refrigerator ❄️</div>
+      <div style="margin-top:8px;"><strong>Entry Fee:</strong> ₹125 only</div>
+    </div>
+
+    <form id="regForm">
+      <label>Full Name</label>
+      <input type="text" id="name" required />
+      <label>Mobile Number</label>
+      <input type="tel" id="mobile" required />
+      <button type="submit">Pay ₹125 & Get Coupon</button>
+    </form>
+
+    <div class="closed" id="closedBox">🚫 Registration Closed. Lucky Draw is Live!</div>
+    <div class="success" id="successBox">
+      <h2>✅ Registration Successful</h2>
+      <div>Your Coupon Number:</div>
+      <div class="coupon" id="couponNumber"></div>
+    </div>
+
+    <div class="success" id="adminPanel">
+      <h2>🔐 Admin Dashboard</h2>
+      <div id="adminLogin">
+        <input type="password" id="adminPassword" placeholder="Enter admin password" />
+        <button id="adminLoginBtn">Login</button>
+      </div>
+      <div id="adminContent" style="display:none;">
+        <p><strong>Total Registrations:</strong> <span id="totalUsers">0</span></p>
+        <button id="pickWinnerBtn">🎉 Pick Random Winner</button>
+        <button id="downloadBtn" style="margin-top:10px;">📥 Download Excel</button>
+        <p id="winnerResult" style="margin-top:10px;font-weight:bold;"></p>
+        <hr style="margin:15px 0;opacity:0.3;">
+        <h3 style="margin-bottom:8px;">📋 Registered Users</h3>
+        <div style="max-height:200px;overflow:auto;">
+          <table id="adminTable" style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead>
+              <tr style="background:rgba(255,255,255,0.1);">
+                <th style="padding:6px;border:1px solid rgba(255,255,255,0.2);">#</th>
+                <th style="padding:6px;border:1px solid rgba(255,255,255,0.2);">Name</th>
+                <th style="padding:6px;border:1px solid rgba(255,255,255,0.2);">Mobile</th>
+                <th style="padding:6px;border:1px solid rgba(255,255,255,0.2);">Coupon</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const ADMIN_PASSWORD = "Rohit@93211";
+  const users = [];
+
+  function generateCoupon() { return "RD26" + Math.floor(100000 + Math.random() * 900000); }
+
+  const drawDate = new Date("2026-01-26T00:00:00+05:30").getTime();
+  const countdownEl = document.getElementById("countdown");
+  const form = document.getElementById("regForm");
+
+  function updateCountdown() {
+    const diff = drawDate - Date.now();
+    if (diff <= 0) {
+      countdownEl.innerText = "🎉 Lucky Draw is Live! 🎉";
+      document.getElementById("closedBox").style.display = "block";
+      form.style.display = "none";
+      startConfetti();
+      return;
+    }
+    const d = Math.floor(diff / (1000*60*60*24));
+    const h = Math.floor((diff / (1000*60*60)) % 24);
+    const m = Math.floor((diff / (1000*60)) % 60);
+    const s = Math.floor((diff / 1000) % 60);
+    countdownEl.innerHTML = `<div class="time-box"><strong>${d}</strong><span>Days</span></div>
+      <div class="time-box"><strong>${h}</strong><span>Hours</span></div>
+      <div class="time-box"><strong>${m}</strong><span>Min</span></div>
+      <div class="time-box"><strong>${s}</strong><span>Sec</span></div>`;
+  }
+  setInterval(updateCountdown, 1000);
+  updateCountdown();
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const mobile = document.getElementById("mobile").value.trim();
+    if (mobile.length !== 10 || isNaN(mobile)) return alert("Enter valid mobile number");
+    const coupon = generateCoupon();
+    const name = document.getElementById("name").value;
+    users.push({ name, mobile, coupon });
+    document.getElementById("couponNumber").innerText = coupon;
+    document.getElementById("successBox").style.display = "block";
+    document.getElementById("totalUsers").innerText = users.length;
+    updateAdminTable();
+    form.reset();
+  });
+
+  document.getElementById("adminBtn").onclick = () => { document.getElementById("adminPanel").style.display = "block"; };
+
+  document.getElementById("adminLoginBtn").onclick = (e) => {
+    e.preventDefault();
+    const entered = document.getElementById("adminPassword").value;
+    if (entered === ADMIN_PASSWORD) {
+      document.getElementById("adminLogin").style.display = "none";
+      document.getElementById("adminContent").style.display = "block";
+      updateAdminTable();
+      document.getElementById("totalUsers").innerText = users.length;
+    } else alert("Wrong password");
+  };
+
+  document.getElementById("pickWinnerBtn").onclick = () => {
+    if (!users.length) return alert("No users yet");
+    const w = users[Math.floor(Math.random() * users.length)];
+    document.getElementById("winnerResult").innerText = `Winner: ${w.name} (${w.mobile}) Coupon: ${w.coupon}`;
+  };
+
+  document.getElementById("downloadBtn").onclick = () => {
+    if (!users.length) return alert("No data to download");
+    let csv = 'S.No,Name,Mobile,Coupon\n';
+    users.forEach((u,i) => { csv += `${i+1},${u.name},${u.mobile},${u.coupon}\n`; });
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'registrations.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  function updateAdminTable() {
+    const tbody = document.querySelector("#adminTable tbody");
+    tbody.innerHTML = "";
+    users.forEach((u, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td style="padding:6px;border:1px solid rgba(255,255,255,0.2);">${i+1}</td>
+        <td style="padding:6px;border:1px solid rgba(255,255,255,0.2);">${u.name}</td>
+        <td style="padding:6px;border:1px solid rgba(255,255,255,0.2);">${u.mobile}</td>
+        <td style="padding:6px;border:1px solid rgba(255,255,255,0.2);">${u.coupon}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function startConfetti() {
+    for (let i = 0; i < 30; i++) {
+      const c = document.createElement("div");
+      c.className = "confetti";
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = `hsl(${Math.random()*360},100%,50%)`;
+      document.body.appendChild(c);
+    }
+  }
+</script>
+</body>
+</html>
