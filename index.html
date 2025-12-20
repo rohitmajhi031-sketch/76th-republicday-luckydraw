@@ -69,7 +69,7 @@
       <div><strong>1st Prize:</strong> Royal Enfield Classic 350 🏍️</div>
       <div><strong>2nd Prize:</strong> iPhone 📱</div>
       <div><strong>3rd Prize:</strong> Refrigerator ❄️</div>
-      <div style="margin-top:8px;"><strong>Entry Fee:</strong> ₹125 only</div>
+      <div style="margin-top:8px;"><strong>Entry Fee:</strong> ₹20 only</div>
     </div>
 
     <form id="regForm">
@@ -77,7 +77,7 @@
       <input type="text" id="name" required />
       <label>Mobile Number</label>
       <input type="tel" id="mobile" required />
-      <button type="submit">Pay ₹125 & Get Coupon</button>
+      <button type="submit">Pay ₹20 & Get Coupon</button>
     </form>
 
     <div class="closed" id="closedBox">🚫 Registration Closed. Lucky Draw is Live!</div>
@@ -118,8 +118,9 @@
   </div>
 
 <script>
-  const ADMIN_PASSWORD = "Rohit@93211";
-  const users = [];
+  const ADMIN_PASSWORD = "admin123";
+  // Load users from localStorage so data is not lost on refresh
+  const users = JSON.parse(localStorage.getItem('luckyDrawUsers')) || [];
 
   function generateCoupon() { return "RD26" + Math.floor(100000 + Math.random() * 900000); }
 
@@ -155,6 +156,7 @@
     const coupon = generateCoupon();
     const name = document.getElementById("name").value;
     users.push({ name, mobile, coupon });
+    localStorage.setItem('luckyDrawUsers', JSON.stringify(users));
     document.getElementById("couponNumber").innerText = coupon;
     document.getElementById("successBox").style.display = "block";
     document.getElementById("totalUsers").innerText = users.length;
